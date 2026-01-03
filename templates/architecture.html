@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P2P System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #0a0a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.6), rgba(236, 72, 153, 0.4));
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            50% { transform: translateY(-100px) translateX(50px); opacity: 0.8; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .main-header {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+            padding: 40px;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(168, 85, 247, 0.4);
+            animation: slideDown 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-header h1 {
+            font-size: 3em;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(168, 85, 247, 0.8);
+            position: relative;
+            z-index: 1;
+            margin-bottom: 10px;
+        }
+
+        .main-header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            font-size: 0.9em;
+            margin-top: 15px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .architecture-diagram {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 60px 0;
+            flex-wrap: wrap;
+            gap: 40px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .peer-node {
+            background: rgba(30, 20, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(168, 85, 247, 0.5);
+            border-radius: 20px;
+            padding: 30px;
+            width: 380px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(168, 85, 247, 0.3);
+            position: relative;
+            transition: all 0.4s ease;
+            animation: nodeAppear 0.8s ease-out;
+        }
+
+        @keyframes nodeAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .peer-node:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(168, 85, 247, 0.5);
+            border-color: #ec4899;
+        }
+
+        .peer-node::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #f97316);
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .peer-node:hover::before {
+            opacity: 1;
+        }
+
+        .peer-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .peer-node h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .peer-details {
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .peer-details p {
+            margin: 8px 0;
+            font-size: 0.95em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .peer-details strong {
+            color: #f5d0fe;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        .feature-list li {
+            padding: 12px;
+            margin: 8px 0;
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(236, 72, 153, 0.15));
+            border-radius: 8px;
+            border-left: 3px solid #a855f7;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            animation: slideInLeft 0.5s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .feature-list li:nth-child(1) { animation-delay: 0.1s; }
+        .feature-list li:nth-child(2) { animation-delay: 0.2s; }
+        .feature-list li:nth-child(3) { animation-delay: 0.3s; }
+        .feature-list li:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .feature-list li:hover {
+            transform: translateX(10px);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(236, 72, 153, 0.3));
+            border-left-color: #ec4899;
+        }
+
+        .connection-arrow {
+            font-size: 4em;
+            color: #f472b6;
+            animation: arrowPulse 2s infinite;
+            position: relative;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { 
+                transform: scale(1);
+                color: #f472b6;
+            }
+            50% { 
+                transform: scale(1.2);
+                color: #a855f7;
+            }
+        }
+
+        .connection-arrow::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            background: #ec4899;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: ripple 2s infinite;
+        }
+
+        @keyframes ripple {
+            0% {
+                box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7);
+            }
+            100% {
+                box-shadow: 0 0 0 40px rgba(236, 72, 153, 0);
+            }
+        }
+
+        .workflow-section {
+            background: rgba(30, 20, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .workflow-section h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .workflow-section h2::before {
+            content: '';
+            width: 6px;
+            height: 40px;
+            background: linear-gradient(180deg, #a855f7, #ec4899, #f97316);
+            border-radius: 5px;
+            animation: heightPulse 2s infinite;
+        }
+
+        @keyframes heightPulse {
+            0%, 100% { height: 40px; }
+            50% { height: 50px; }
+        }
+
+        .workflow-step {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(236, 72, 153, 0.05));
+            border-left: 4px solid #a855f7;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            position: relative;
+            transition: all 0.4s ease;
+            animation: slideInRight 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .workflow-step:nth-child(odd) {
+            animation: slideInLeft 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .workflow-step:nth-child(1) { animation-delay: 0.1s; }
+        .workflow-step:nth-child(2) { animation-delay: 0.2s; }
+        .workflow-step:nth-child(3) { animation-delay: 0.3s; }
+        .workflow-step:nth-child(4) { animation-delay: 0.4s; }
+        .workflow-step:nth-child(5) { animation-delay: 0.5s; }
+        .workflow-step:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .workflow-step:hover {
+            transform: translateX(15px);
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.1));
+            border-left-color: #ec4899;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3);
+        }
+
+        .workflow-step::before {
+            content: attr(data-step);
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
+        }
+
+        .step-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #f5d0fe;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-description {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .key-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(30, 20, 30, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            transition: all 0.4s ease;
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .feature-card:nth-child(4) { animation-delay: 0.4s; }
+        .feature-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: #ec4899;
+            box-shadow: 0 15px 40px rgba(168, 85, 247, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        .data-flow {
+            margin: 60px 0;
+            text-align: center;
+        }
+
+        .flow-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .flow-node {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(236, 72, 153, 0.2));
+            border: 2px solid rgba(168, 85, 247, 0.5);
+            border-radius: 15px;
+            padding: 25px 35px;
+            font-size: 1.1em;
+            font-weight: 600;
+            position: relative;
+            animation: flowPulse 3s infinite;
+            animation-fill-mode: both;
+        }
+
+        .flow-node:nth-child(1) { animation-delay: 0s; }
+        .flow-node:nth-child(3) { animation-delay: 1s; }
+        .flow-node:nth-child(5) { animation-delay: 2s; }
+
+        @keyframes flowPulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+                border-color: rgba(168, 85, 247, 0.5);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(236, 72, 153, 0.6);
+                border-color: rgba(236, 72, 153, 0.8);
+            }
+        }
+
+        .flow-arrow {
+            font-size: 2.5em;
+            color: #ec4899;
+            animation: flowArrow 2s infinite;
+        }
+
+        @keyframes flowArrow {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+
+        @media (max-width: 1024px) {
+            .architecture-diagram {
+                flex-direction: column;
+            }
+
+            .connection-arrow {
+                transform: rotate(90deg);
+            }
+
+            .key-features {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-header h1 {
+                font-size: 2em;
+            }
+
+            .peer-node {
+                width: 100%;
+            }
+
+            .workflow-section {
+                padding: 25px;
+            }
+
+            .workflow-section h2 {
+                font-size: 1.8em;
+            }
+
+            .flow-container {
+                flex-direction: column;
+            }
+
+            .flow-arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="main-header">
+            <h1>🚀 P2P Student Resource Sharing System</h1>
+            <p>Complete Architecture Diagram & Workflow Explanation</p>
+            <div class="badge">✨ Fully Decentralized Network</div>
+        </div>
+
+        <div class="architecture-diagram">
+            <div class="peer-node">
+                <div class="peer-icon">👨‍🎓</div>
+                <h3>Peer A (Student 1)</h3>
+                <div class="peer-details">
+                    <p><strong>Roll Number:</strong> RNO001</p>
+                    <p><strong>Port:</strong> 5000</p>
+                    <p><strong>IP:</strong> 192.168.1.100</p>
+                </div>
+                <ul class="feature-list">
+                    <li>📁 Local File Storage</li>
+                    <li>📤 Upload Resources</li>
+                    <li>🖥️ Acts as Server</li>
+                    <li>💻 Acts as Client</li>
+                </ul>
+            </div>
+
+            <div class="connection-arrow">⇄</div>
+
+            <div class="peer-node">
+                <div class="peer-icon">👩‍🎓</div>
+                <h3>Peer B (Student 2)</h3>
+                <div class="peer-details">
+                    <p><strong>Roll Number:</strong> RNO002</p>
+                    <p><strong>Port:</strong> 5001</p>
+                    <p><strong>IP:</strong> 192.168.1.101</p>
+                </div>
+                <ul class="feature-list">
+                    <li>📁 Local File Storage</li>
+                    <li>📥 Download Resources</li>
+                    <li>🖥️ Acts as Server</li>
+                    <li>💻 Acts as Client</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="workflow-section">
+            <h2>📋 Detailed System Workflow</h2>
+
+            <div class="workflow-step" data-step="1">
+                <div class="step-title">🔧 Peer Initialization</div>
+                <div class="step-description">
+                    Each peer (student) runs their own independent instance of the application on a unique port. Every peer maintains its own local storage directory where uploaded files are stored. No central server is required for coordination.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="2">
+                <div class="step-title">🔐 User Authentication</div>
+                <div class="step-description">
+                    Students log in using their unique roll number and name. The system creates a user-specific directory for file storage. Each peer operates independently with its own authentication state.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="3">
+                <div class="step-title">📤 File Upload Process</div>
+                <div class="step-description">
+                    When a student uploads a file, it's stored locally in their peer's storage directory under their roll number. The file becomes immediately available for sharing with other peers who know this peer's URL and roll number.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="4">
+                <div class="step-title">🔗 Peer Discovery</div>
+                <div class="step-description">
+                    To access another student's files, peers share their connection information manually (IP:PORT format). The target roll number is also shared to identify which student's files to access. This is a manual peer discovery mechanism.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="5">
+                <div class="step-title">📡 Direct Peer Communication</div>
+                <div class="step-description">
+                    The requesting peer sends direct HTTP requests to the target peer without any intermediary server. The request includes the target peer's URL and the specific roll number to query files from that student.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="6">
+                <div class="step-title">📥 File Retrieval & Download</div>
+                <div class="step-description">
+                    Files are listed from the target peer's storage and can be downloaded directly over the network. If the peer is offline or the roll number doesn't exist, appropriate error messages are displayed gracefully.
+                </div>
+            </div>
+        </div>
+
+        <div class="data-flow">
+            <h2 style="font-size: 2.5em; background: linear-gradient(135deg, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 20px;">📊 Data Flow Diagram</h2>
+            <div class="flow-container">
+                <div class="flow-node">Student A<br>Uploads File</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">Stored Locally<br>on Peer A</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">Student B<br>Requests File</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-node">Direct Download<br>from Peer A</div>
+            </div>
+        </div>
+
+        <div class="workflow-section">
+            <h2>🎯 Key System Characteristics</h2>
+            <div class="key-features">
+                <div class="feature-card">
+                    <span class="feature-icon">🌐</span>
+                    <h3>No Central Server</h3>
+                    <p>The system operates without any central authority. Files are never stored on a central server, ensuring true peer-to-peer architecture and maximum decentralization.</p>
+                </div>
+
+                <div class="feature-card">
+                    <span class="feature-icon">⚡</span>
+                    <h3>Dual Role Architecture</h3>
+                    <p>Every peer simultaneously acts as both a client and a server. This enables bidirectional file sharing where each student can both upload and download resources.</p>
+                </div>
+
+                <div class="feature-card">
+                    <span class="feature-icon">🔒</span>
+                    <h3>User Isolation</h3>
+                    <p>Each student's files are isolated in their own directory based on roll number. This ensures data organization and prevents conflicts between different users.</p>
+                </div>
+
+                <div class="feature-card">
+                    <span class="feature-icon">🔍</span>
+                    <h3>Manual Discovery</h3>
+                    <p>Peers discover each other through manual sharing of connection details (IP and port). This simple approach eliminates the need for complex discovery protocols.</p>
+                </div>
+
+                <div class="feature-card">
+                    <span class="feature-icon">🛡️</span>
+                    <h3>Fault Tolerance</h3>
+                    <p>The system gracefully handles offline peers and missing data. Error messages guide users when connections fail or requested resources are unavailable.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="workflow-section">
+            <h2>💡 Technical Implementation Details</h2>
+            <div class="workflow-step" data-step="⚙️">
+                <div class="step-title">Backend Architecture</div>
+                <div class="step-description">
+                    Built using Flask (Python web framework) with session management for user authentication. File operations use the OS file system directly for storage and retrieval.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="🎨">
+                <div class="step-title">Frontend Interface</div>
+                <div class="step-description">
+                    Modern, responsive HTML/CSS/JavaScript interface with real-time animations and interactive elements. Provides separate sections for uploading, connecting to peers, and downloading files.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="🔄">
+                <div class="step-title">API Communication</div>
+                <div class="step-description">
+                    RESTful API endpoints for file upload, download, and peer file listing. Direct HTTP requests between peers using Fetch API for seamless peer-to-peer communication.
+                </div>
+            </div>
+
+            <div class="workflow-step" data-step="📂">
+                <div class="step-title">File Management</div>
+                <div class="step-description">
+                    Organized directory structure: uploads/{roll_number}/files. Each user's files are isolated and easily manageable. Supports various file types with no centralized storage overhead.
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 60px 0; padding: 40px; background: rgba(30, 20, 30, 0.8); border-radius: 20px; border: 1px solid rgba(168, 85, 247, 0.3);">
+            <h3 style="font-size: 1.8em; background: linear-gradient(135deg, #a855f7, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 20px;">🚀 Ready to Experience P2P Sharing?</h3>
+            <p style="font-size: 1.1em; color: rgba(255, 255, 255, 0.8); line-height: 1.8;">
+                This architecture enables students to share resources directly with each other, eliminating bottlenecks and creating a truly distributed learning ecosystem. Each peer contributes to the network's resilience and availability.
+            </p>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px; padding: 20px; color: rgba(255, 255, 255, 0.5); font-size: 0.9em;">
+            P2P Architecture Documentation | Student Resource Sharing System | Fully Decentralized Design
+        </div>
+    </div>
+
+    <script>
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.width = Math.random() * 10 + 5 + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = Math.random() * 20 + 10 + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        document.querySelectorAll('.workflow-step, .feature-card, .peer-node').forEach((element, index) => {
+            element.addEventListener('mouseenter', function() {
+                this.style.animationPlayState = 'paused';
+            });
+            
+            element.addEventListener('mouseleave', function() {
+                this.style.animationPlayState = 'running';
+            });
+        });
+    </script>
+</body>
+</html>

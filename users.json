@@ -1,0 +1,10 @@
+{
+    "RNO001": {
+        "name": "Name One",
+        "password": "scrypt:32768:8:1$eHvihZNP65OGje9p$8c97d2bac57f4fe9d975acf2b6637b6d8c732a0b7f11ddea3c98ed55c8850c6d9563ace890e8b236528e280252cb325fc8788125e00a6f3b36674a503ce532ae"
+    },
+    "RNO002": {
+        "name": "Name Two",
+        "password": "scrypt:32768:8:1$9DMF1WEGWc8x0GlR$50c188d3abba660a5519b55115fa0cbcf917a25825620bc75da265b27e6061d14f4f98809457efeb4620b97411a17e8dacc2c2f7ef5947be2e9ff2a13992666f"
+    }
+}
